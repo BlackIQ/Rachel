@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import ToolGroup from "./ToolGroup";
 import type { Message } from "../lib/types";
 
-function toolMessage(id: string, content: string, tool_error: boolean): Message {
+function toolMessage(
+  id: string,
+  content: string,
+  tool_error: boolean,
+): Message {
   return {
     id,
     chat_id: "chat-1",

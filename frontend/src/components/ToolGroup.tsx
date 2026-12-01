@@ -146,7 +146,11 @@ export default function ToolGroup({ tools }: Props) {
               >
                 <Box
                   component="span"
-                  sx={{ display: "inline-flex", alignItems: "baseline", gap: 0.5 }}
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "baseline",
+                    gap: 0.5,
+                  }}
                 >
                   {t.tool_error ? (
                     <ErrorOutlineRounded
@@ -158,7 +162,11 @@ export default function ToolGroup({ tools }: Props) {
                     <CheckCircleOutlineRounded
                       role="img"
                       titleAccess="Tool succeeded"
-                      sx={{ fontSize: 14, color: "success.main", flexShrink: 0 }}
+                      sx={{
+                        fontSize: 14,
+                        color: "success.main",
+                        flexShrink: 0,
+                      }}
                     />
                   )}
                   <Box
