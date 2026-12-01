@@ -14,6 +14,7 @@ export interface Message {
   thinking?: string;
   role: MessageRole;
   tool_name: string | null;
+  tool_error?: boolean;
   created_at: string;
   updated_at: string;
 }

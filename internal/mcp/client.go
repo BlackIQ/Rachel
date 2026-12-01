@@ -15,6 +15,26 @@ type Client struct {
 	session *mcp.ClientSession
 }
 
+type ToolResult struct {
+	Content string
+	IsError bool
+}
+
+func (r ToolResult) ModelContent() string {
+	if !r.IsError {
+		return r.Content
+	}
+
+	result, err := json.Marshal(struct {
+		IsError bool   `json:"isError"`
+		Content string `json:"content"`
+	}{IsError: true, Content: r.Content})
+	if err != nil {
+		return `{"isError":true}`
+	}
+	return string(result)
+}
+
 func NewClient(ctx context.Context) (*Client, error) {
 	client := mcp.NewClient(&mcp.Implementation{
 		Name:    "rachel-backend",
@@ -48,28 +68,28 @@ func (c *Client) ListTools(ctx context.Context) ([]*mcp.Tool, error) {
 	return result.Tools, nil
 }
 
-func (c *Client) CallTool(ctx context.Context, name string, arguments map[string]any) (string, error) {
+func (c *Client) CallTool(ctx context.Context, name string, arguments map[string]any) (ToolResult, error) {
 	result, err := c.session.CallTool(ctx, &mcp.CallToolParams{
 		Name:      name,
 		Arguments: arguments,
 	})
 
 	if err != nil {
-		return "", fmt.Errorf("call tool %q failed: %w", name, err)
+		return ToolResult{}, fmt.Errorf("call tool %q failed: %w", name, err)
 	}
 
 	return serializeToolResult(result), nil
 }
 
-func serializeToolResult(result *mcp.CallToolResult) string {
+func serializeToolResult(result *mcp.CallToolResult) ToolResult {
 	if result == nil {
-		return `{"success":false,"error":"empty result"}`
+		return ToolResult{Content: `{"success":false,"error":"empty result"}`, IsError: true}
 	}
 
 	if result.StructuredContent != nil {
 		b, err := json.Marshal(result.StructuredContent)
 		if err == nil {
-			return string(b)
+			return ToolResult{Content: string(b), IsError: result.IsError}
 		}
 	}
 
@@ -81,12 +101,12 @@ func serializeToolResult(result *mcp.CallToolResult) string {
 	}
 
 	if len(parts) > 0 {
-		return strings.Join(parts, "\n")
+		return ToolResult{Content: strings.Join(parts, "\n"), IsError: result.IsError}
 	}
 
 	if result.IsError {
-		return `{"success":false,"error":"tool returned error"}`
+		return ToolResult{Content: `{"success":false,"error":"tool returned error"}`, IsError: true}
 	}
 
-	return `{"success":true}`
+	return ToolResult{Content: `{"success":true}`}
 }

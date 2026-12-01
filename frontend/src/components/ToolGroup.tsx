@@ -5,10 +5,9 @@ import { useState } from "react";
 import { Box, Collapse, Typography } from "@mui/material";
 
 // MUI Icons
-import {
-  CheckCircleOutlineRounded,
-  ExpandMoreRounded,
-} from "@mui/icons-material";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import ErrorOutlineRounded from "@mui/icons-material/ErrorOutlineRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
 
 // Lib
 import type { Message } from "../lib/types";
@@ -54,6 +53,7 @@ type Props = {
 
 export default function ToolGroup({ tools }: Props) {
   const [open, setOpen] = useState(false);
+  const hasError = tools.some((tool) => tool.tool_error === true);
 
   const summary =
     tools.length === 1
@@ -67,6 +67,7 @@ export default function ToolGroup({ tools }: Props) {
           component="button"
           type="button"
           onClick={() => setOpen((v) => !v)}
+          aria-label={hasError ? "Tool calls failed" : "Tool calls succeeded"}
           sx={{
             all: "unset",
             cursor: "pointer",
@@ -76,7 +77,7 @@ export default function ToolGroup({ tools }: Props) {
             px: 0.75,
             py: 0.35,
             borderRadius: 1,
-            color: "text.secondary",
+            color: hasError ? "error.main" : "text.secondary",
             transition: "color 120ms ease, background-color 120ms ease",
             "&:hover": {
               color: "text.primary",
@@ -84,7 +85,21 @@ export default function ToolGroup({ tools }: Props) {
             },
           }}
         >
-          <CheckCircleOutlineRounded sx={{ fontSize: 15, opacity: 0.85 }} />
+          {hasError ? (
+            <ErrorOutlineRounded
+              role="img"
+              titleAccess="Tool failed"
+              data-testid="tool-error-icon"
+              sx={{ fontSize: 15, flexShrink: 0 }}
+            />
+          ) : (
+            <CheckCircleOutlineRounded
+              role="img"
+              titleAccess="Tool succeeded"
+              data-testid="tool-success-icon"
+              sx={{ fontSize: 15, flexShrink: 0, color: "success.main" }}
+            />
+          )}
           <Typography
             component="span"
             sx={{
@@ -131,10 +146,28 @@ export default function ToolGroup({ tools }: Props) {
               >
                 <Box
                   component="span"
-                  sx={{ fontWeight: 600, color: "text.primary", mr: 0.5 }}
+                  sx={{ display: "inline-flex", alignItems: "baseline", gap: 0.5 }}
                 >
-                  {friendlyToolName(t.tool_name)}
-                </Box>
+                  {t.tool_error ? (
+                    <ErrorOutlineRounded
+                      role="img"
+                      titleAccess="Tool failed"
+                      sx={{ fontSize: 14, color: "error.main", flexShrink: 0 }}
+                    />
+                  ) : (
+                    <CheckCircleOutlineRounded
+                      role="img"
+                      titleAccess="Tool succeeded"
+                      sx={{ fontSize: 14, color: "success.main", flexShrink: 0 }}
+                    />
+                  )}
+                  <Box
+                    component="span"
+                    sx={{ fontWeight: 600, color: "text.primary" }}
+                  >
+                    {friendlyToolName(t.tool_name)}
+                  </Box>
+                </Box>{" "}
                 {formatToolContent(t.content)}
               </Typography>
             ))}
