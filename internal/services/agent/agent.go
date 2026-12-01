@@ -74,23 +74,24 @@ func Run(parent context.Context, history []models.Message) ([]models.Message, er
 		toolName := tc.Function.Name
 		args := toolCallArgsToMap(tc.Function.Arguments)
 
-		toolContent, callErr := mcpClient.CallTool(ctx, toolName, args)
+		toolResult, callErr := mcpClient.CallTool(ctx, toolName, args)
 		if callErr != nil {
-			toolContent = fmt.Sprintf(`{"success":false,"error":"tool_execution_failed","message":%q}`, callErr.Error())
+			toolResult = toolCallFailure(callErr)
 		}
 
 		toolMsg := api.Message{
 			Role:     "tool",
-			Content:  toolContent,
+			Content:  toolResult.ModelContent(),
 			ToolName: toolName,
 		}
 		messages = append(messages, toolMsg)
 
 		tn := toolName
 		newMessages = append(newMessages, models.Message{
-			Content:  toolContent,
-			Role:     enums.Tool,
-			ToolName: &tn,
+			Content:   toolResult.Content,
+			Role:      enums.Tool,
+			ToolName:  &tn,
+			ToolError: toolResult.IsError,
 		})
 	}
 
@@ -156,11 +157,21 @@ func buildOllamaMessages(history []models.Message) []api.Message {
 		if m.Role == enums.Tool && m.ToolName != nil {
 			msg.ToolName = *m.ToolName
 		}
+		if m.Role == enums.Tool && m.ToolError {
+			msg.Content = (mcp.ToolResult{Content: m.Content, IsError: true}).ModelContent()
+		}
 
 		messages = append(messages, msg)
 	}
 
 	return messages
+}
+
+func toolCallFailure(err error) mcp.ToolResult {
+	return mcp.ToolResult{
+		Content: err.Error(),
+		IsError: true,
+	}
 }
 
 func buildOllamaTools(mcpTools []*mcpsdk.Tool) []api.Tool {
