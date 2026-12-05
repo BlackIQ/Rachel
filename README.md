@@ -2,7 +2,7 @@
 
 **Rachel** is a personal AI assistant that talks to real home hardware.
 
-She runs locally with **Ollama** (Qwen3, but customized), a **Gin backend**, a **React.js frontend**, and talks to a **Raspberry Pi Pico** over Wi‑Fi for hardware communication.
+She runs locally with **Ollama** (Gemma4, but customized), a **Gin backend**, a **React.js frontend**, and talks to a **Raspberry Pi Pico** over Wi‑Fi for hardware communication.
 
 > Bringing the old Rachel back — this time as a real agent.
 
@@ -36,7 +36,7 @@ Years later, this repo brings her back, local models, real hardware, and a full 
 | **Firmware** | MicroPython, Microdot                            | Control devices, lights and sensors   |
 | **Hardware** | Pico 2 W, MicroPython, Microdot                  | Communicating with devices            |
 | **MCP**      | Model Context Protocol (Streamable HTTP / STDIO) | Tools server (hardware + weather)     |
-| **LLM**      | Ollama, Qwen3:4B (`rachel-1.5:4b`)               | Reasoning & tool selection            |
+| **LLM**      | Ollama, gemma4:e2b-it-qat (`rachel2:e2b`)        | Reasoning & tool selection            |
 
 ## Features
 

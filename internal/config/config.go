@@ -33,7 +33,7 @@ func InitConfig() error {
 	env := enums.AppEnv(environment)
 
 	ollamaConfig := OllamaConfig{
-		Model:  "rachel:test-1",
+		Model:  "rachel2:e2b",
 		Stream: false,
 		Think: api.ThinkValue{
 			Value: true,
