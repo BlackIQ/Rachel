@@ -69,8 +69,8 @@ Each major package has its own README with setup details:
 
 Install it first. Then:
 
-```bash
-ollama create rachel-1.5:4b -f Modelfile
+```shell
+ollama create rachel2:e2b -f Modelfile
 ```
 
 ### 1. Pico Firmware
