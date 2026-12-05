@@ -18,7 +18,7 @@ func SetupRouter(diskFS *embed.FS) *gin.Engine {
 	router.Use(cors.New(cors.Config{
 		AllowMethods:     []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
-		AllowOrigins:     []string{"localhost"},
+		AllowOrigins:     []string{"http://localhost:8000"},
 		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 		MaxAge:           12 * time.Hour,
