@@ -59,7 +59,7 @@ Years later, this repo brings her back, local models, real hardware, and a full 
 Each major package has its own README with setup details:
 
 - [Backend README.md](README.Backend.md)
-- [Frontend README.md](frontend/README.md)
+- [Frontend README.md](https://github.com/BlackIQ/Rachel-UI)
 - [MCP Server Repository](https://github.com/BlackIQ/Rachel-MCP)
 - [Firmware Repository](https://github.com/BlackIQ/Rachel-Firmware)
 
@@ -87,7 +87,7 @@ Follow details at [Backend README.md](README.Backend.md)
 
 ### 4. Frontend
 
-Follow details at [Frontend README.md](frontend/README.md)
+Follow details at [Frontend README.md](https://github.com/BlackIQ/Rachel-UI)
 
 ---
 
