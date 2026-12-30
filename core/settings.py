@@ -1,16 +1,16 @@
 # Libs
-from pydantic_settings import BaseSettings, SettingsConfigDict  # Pydantic Settings
+from pydantic_settings import BaseSettings  # Pydantic Settings
 
 
 # Settings
 class Settings(BaseSettings):
-    # Model
+    # Ollama
     MODEL: str = ""
+    STREAM: bool = False
+    THINK: bool = False
 
     # Database
-    POSTGRESQL_URL: str = ""
-
-    model_config = SettingsConfigDict(env_file=".env")
+    DATABASE_PATH: str = ""
 
 
 # Run the settings
