@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings  # Pydantic Settings
 # Settings
 class Settings(BaseSettings):
     # Ollama
-    MODEL: str = ""
+    MODEL: str = "rachel2:e2b"
     STREAM: bool = False
     THINK: bool = False
 
