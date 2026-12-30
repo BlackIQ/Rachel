@@ -1,14 +1,13 @@
 # Rachel Backend
 
-Gin service for **Rachel** — chat storage and API (agent loop & hardware tools coming soon).
+Backend service for **Rachel** — chat storage, API, agent loop and others.
 
 ## Techs
 
-- **Go**: Programming language
-- **Gin**: Backend framework
-- **GORM**: ORM
+- **Python**: Programming language
+- **FastAPI**: Backend framework
+- **SQLAlchmey**: ORM
 - **SQLite**: Database
-- **godotenv**: Environment variables
 
 ## Setup
 
@@ -21,30 +20,17 @@ cd backend
 Download dependencies:
 
 ```bash
-go mod tidy
+uv sync
 ```
 
-### Configure `.env`
-
-Copy `.env.example` to `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Then edit it:
-
-```env
-APP_ENV=development
-```
-
-> Default environment is production if `APP_ENV` is not set.
-> Database file is created automatically as `rachel.db` in the backend directory.
+> Database file is created automatically as `./data/rachel.db` in the backend directory.
 
 ### Run
 
 ```bash
-go run main.go
+uv run fastapi run
 ```
 
 - API: `http://127.0.0.1:8000`
+- Swagger: `http://127.0.0.1:8000/docs`
+- ReDoc: `http://127.0.0.1:8000/redoc`
