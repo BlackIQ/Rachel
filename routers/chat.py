@@ -10,7 +10,6 @@ from schemas.chat import (
     ChatRead,
     ChatCreate,
     ChatUpdate,
-    ChatWithMessages,
 )  # Schemas: Chat
 from models.chat import Chat  # Models: Chat
 
@@ -65,7 +64,7 @@ async def create_chats(
 # GET - Get chat
 @router.get(
     "/{chat_id}",
-    response_model=ChatWithMessages,
+    response_model=ChatRead,
 )
 async def get_chat(
     chat_id: UUID,
@@ -73,7 +72,6 @@ async def get_chat(
 ):
     db_chat = (
         db.query(Chat)
-        .options(joinedload(Chat.messages))
         .where(
             Chat.id == chat_id,
             Chat.deleted_at.is_(None),
