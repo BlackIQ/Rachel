@@ -1,5 +1,5 @@
 # Libs
-from uuid import UUID  # UUID
+import uuid  # UUID
 from datetime import datetime  # Datetime
 
 # Application
@@ -14,9 +14,9 @@ class MessageCreate(BaseSchema):
 
 # Read Chat
 class MessageRead(MessageCreate):
-    id: UUID
+    id: uuid.UUID
 
-    chat_id: UUID
+    chat_id: uuid.UUID
 
     role: RoleEnum
 

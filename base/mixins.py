@@ -1,7 +1,17 @@
 # Libs
+import uuid  # UUID
 from datetime import datetime  # Datetime
-from sqlalchemy import DateTime, func  # SQLAlchemy
+
+from sqlalchemy import Uuid, DateTime, func  # SQLAlchemy
 from sqlalchemy.orm import Mapped, mapped_column  # SQLAlchemy ORM
+
+
+class IdMixin:
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
 
 
 # Base Class: Timestamp

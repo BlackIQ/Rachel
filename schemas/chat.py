@@ -1,5 +1,5 @@
 # Libs
-from uuid import UUID  # UUID
+import uuid  # UUID
 from datetime import datetime  # Datetime
 
 # Application
@@ -18,7 +18,7 @@ class ChatUpdate(BaseSchema):
 
 # Read Chat
 class ChatRead(ChatCreate):
-    id: UUID
+    id: uuid.UUID
 
     created_at: datetime
     updated_at: datetime

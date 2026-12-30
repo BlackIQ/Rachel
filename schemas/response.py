@@ -1,5 +1,6 @@
 # Libs
 from typing import Any, Literal, Optional  # Typing
+
 from pydantic import BaseModel  # Pydantic
 
 ToolErrorCode = Literal[
