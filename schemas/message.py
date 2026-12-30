@@ -19,6 +19,8 @@ class MessageRead(MessageCreate):
     chat_id: UUID
 
     role: RoleEnum
+
+    thinking: str | None = None
     tool_name: str | None = None
 
     created_at: datetime

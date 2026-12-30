@@ -4,7 +4,6 @@ from datetime import datetime  # Datetime
 
 # Application
 from base.schema import BaseSchema  # Base: Schema
-from schemas.message import MessageRead  # Schemas: Message
 
 
 # Create Chat
@@ -14,7 +13,7 @@ class ChatCreate(BaseSchema):
 
 # Update Chat
 class ChatUpdate(BaseSchema):
-    title: str | None = None
+    title: str
 
 
 # Read Chat
@@ -23,7 +22,3 @@ class ChatRead(ChatCreate):
 
     created_at: datetime
     updated_at: datetime
-
-
-class ChatWithMessages(ChatRead):
-    messages: list[MessageRead] = []
