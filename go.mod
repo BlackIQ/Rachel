@@ -7,7 +7,7 @@ require (
 	github.com/gin-gonic/gin v1.13.0
 	github.com/google/uuid v1.6.0
 	github.com/joho/godotenv v1.5.1
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/ollama/ollama v0.40.26
 	gorm.io/driver/sqlite v1.6.0
 	gorm.io/gorm v1.31.2
