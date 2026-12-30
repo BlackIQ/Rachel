@@ -125,6 +125,7 @@ async def run_agent(history: list[Any]) -> list[Message]:
         response: ChatResponse = chat(
             model=settings.MODEL,
             messages=messages,
+            think=settings.THINK,
             tools=ollama_tools,
         )
 
