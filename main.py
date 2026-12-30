@@ -34,7 +34,7 @@ app.add_middleware(
 )
 
 # Frontend
-# app.frontend("/", directory="frontend/dist")
+app.frontend("/", directory="frontend/dist")
 
 # Include routers
 app.include_router(application.router, prefix="")
