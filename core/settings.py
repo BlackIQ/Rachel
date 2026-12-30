@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     THINK: bool = False
 
     # Database
-    DATABASE_PATH: str = ""
+    DATABASE_PATH: str = "sqlite:///./data/rachel.db"
 
 
 # Run the settings
