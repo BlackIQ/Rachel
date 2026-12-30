@@ -229,6 +229,14 @@ func DeleteChat(ctx *gin.Context) {
 
 	result = db.Delete(&chat)
 
+	if result.Error != nil {
+		ctx.AbortWithStatusJSON(
+			http.StatusInternalServerError,
+			gin.H{"message": "Database error"},
+		)
+		return
+	}
+
 	if result.RowsAffected == 0 {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,

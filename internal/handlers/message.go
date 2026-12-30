@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"log"
 	"net/http"
@@ -69,6 +70,10 @@ func AllMessages(ctx *gin.Context) {
 }
 
 func CreateMessage(ctx *gin.Context) {
+	createMessage(ctx, agent.Run)
+}
+
+func createMessage(ctx *gin.Context, run func(context.Context, []models.Message) ([]models.Message, error)) {
 	chatID, err := uuid.Parse(ctx.Param("chatID"))
 
 	if err != nil {
@@ -138,7 +143,7 @@ func CreateMessage(ctx *gin.Context) {
 		return
 	}
 
-	newMessages, err := agent.Run(ctx.Request.Context(), dbMessages)
+	newMessages, err := run(ctx.Request.Context(), dbMessages)
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -168,10 +173,9 @@ func CreateMessage(ctx *gin.Context) {
 		}
 	}
 
-	db.Model(&chat).Update("updated_at", time.Now())
-
-	if result.Error != nil {
-		log.Printf("Error saving time %v\n", result.Error.Error())
+	// The turn is already saved. Returning an error here could cause a duplicate send.
+	if err := db.Model(&chat).Update("updated_at", time.Now()).Error; err != nil {
+		log.Printf("Error updating chat %s timestamp: %v", chat.ID, err)
 	}
 
 	if lastAssistant != nil {
