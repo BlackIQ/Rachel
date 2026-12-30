@@ -6,15 +6,20 @@ from fastapi.middleware.cors import CORSMiddleware  # FastAPI CORS
 from routers import application, chat, message  # Routers
 
 app = FastAPI(
-    title="Rachel Agent API",
+    title="Rachel Agent",
     version="0.1.0",
-    summary="Backend of Rachel Agent",
+    summary="Backend of Rachel Agent (Assistant)",
     description="Bringing my old Rachel back alive! Rachel is an Agent to communicate with my home hardware things!",
     openapi_tags=[
         {"name": "Application", "description": "Application endpoints"},
         {"name": "Chat", "description": "Chat endpoints"},
         {"name": "Message", "description": "Message endpoints"},
     ],
+    contact={
+        "name": "Amirhossein Mohammadi",
+        "url": "https://amirhossein.info",
+        "email": "hi@amirhossein.info",
+    },
 )
 
 app.add_middleware(
@@ -29,7 +34,7 @@ app.add_middleware(
 )
 
 # Frontend
-app.frontend("/", directory="frontend/dist")
+# app.frontend("/", directory="frontend/dist")
 
 # Include routers
 app.include_router(application.router, prefix="")
