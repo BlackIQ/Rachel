@@ -27,6 +27,10 @@ class Message(BaseModel):
         Text,
         nullable=False,
     )
+    thinking: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
     tool_name: Mapped[str | None] = mapped_column(
         String(100),
         nullable=True,
