@@ -30,6 +30,10 @@ class Message(BaseModel):
         String(100),
         nullable=True,
     )
+    tool_error: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
 
     # Foreign Keys
     chat_id: Mapped[uuid.UUID] = mapped_column(
