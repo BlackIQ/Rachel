@@ -5,13 +5,17 @@ from fastapi.middleware.cors import CORSMiddleware  # FastAPI CORS
 # Application
 from routers import chat, message  # Routers
 
+description = """
+Bringing my old Rachel back alive! Rachel is an Agent to communicate with my home 
+hardware things!
+"""
+
 app = FastAPI(
     title="Rachel Agent",
     version="0.1.0",
     summary="Backend of Rachel Agent (Assistant)",
-    description="Bringing my old Rachel back alive! Rachel is an Agent to communicate with my home hardware things!",
+    description=description,
     openapi_tags=[
-        {"name": "Application", "description": "Application endpoints"},
         {"name": "Chat", "description": "Chat endpoints"},
         {"name": "Message", "description": "Message endpoints"},
     ],
