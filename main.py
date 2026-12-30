@@ -3,7 +3,7 @@ from fastapi import FastAPI  # FastAPI
 from fastapi.middleware.cors import CORSMiddleware  # FastAPI CORS
 
 # Application
-from routers import application, chat, message  # Routers
+from routers import chat, message  # Routers
 
 app = FastAPI(
     title="Rachel Agent",
@@ -26,8 +26,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
     allow_origins=[
-        "http://127.0.0.1:8000",
-        "http://127.0.0.1:5173",
+        "http://localhost:8000",
+        "http://localhost:5173",
     ],
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
@@ -37,6 +37,5 @@ app.add_middleware(
 app.frontend("/", directory="frontend/dist")
 
 # Include routers
-app.include_router(application.router, prefix="")
 app.include_router(chat.router, prefix="/api")
 app.include_router(message.router, prefix="/api")
