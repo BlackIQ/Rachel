@@ -1,6 +1,6 @@
 # Libs
 import json  # Json
-from typing import Any  # Typing
+from typing import Any, Mapping  # Typing
 
 from fastmcp import Client, ClientGroup  # FastMCP
 from fastmcp.client.transports import StreamableHttpTransport  # FastMCP Client
@@ -9,6 +9,7 @@ from ollama import chat, ChatResponse, Message, Tool  # Ollama
 # Application
 from core.settings import settings  # Core: Settings
 from enums.role import RoleEnum  # Enums: Role
+from models.message import Message as MessageModel  # Models: Message
 
 home_transport = StreamableHttpTransport("http://127.0.0.1:8008/mcp")
 home_client = Client(home_transport)
@@ -41,10 +42,13 @@ def _serialize_tool_result(result) -> tuple[str, bool]:
         return "\n".join(text_parts), is_error
 
     if is_error:
-        return json.dumps(
-            {"success": False, "error": "tool returned error"},
-            ensure_ascii=False,
-        ), True
+        return (
+            json.dumps(
+                {"success": False, "error": "tool returned error"},
+                ensure_ascii=False,
+            ),
+            True,
+        )
 
     return json.dumps({"success": True}, ensure_ascii=False), False
 
@@ -53,11 +57,7 @@ def build_ollama_tools(mcp_tools) -> list[Tool]:
     ollama_tools = []
 
     for tool in mcp_tools:
-        schema = (
-            getattr(tool, "inputSchema", None)
-            or getattr(tool, "input_schema", None)
-            or {}
-        )
+        schema = getattr(tool, "input_schema", None) or {}
 
         ollama_tools.append(
             Tool(
@@ -73,57 +73,26 @@ def build_ollama_tools(mcp_tools) -> list[Tool]:
     return ollama_tools
 
 
-def _build_messages(history: list[Any]) -> list[Message]:
+def _build_messages(history: list[MessageModel]) -> list[Message]:
     messages: list[Message] = []
 
-    for msg in history:
-        if isinstance(msg, dict):
-            role = msg.get("role")
-            content = msg.get("content") or ""
-            tool_name = msg.get("tool_name")
-            thinking = msg.get("thinking")
-            tool_error = msg.get("tool_error", False)
-        else:
-            role = getattr(msg, "role", None)
-            content = getattr(msg, "content", None) or ""
-            tool_name = getattr(msg, "tool_name", None)
-            thinking = getattr(msg, "thinking", None)
-            tool_error = getattr(msg, "tool_error", False)
+    for message in history:
+        msg = Message(
+            role=message.role,
+            content=message.content,
+            tool_name=message.tool_name,
+            thinking=message.thinking,
+        )
 
-        if hasattr(role, "value"):
-            role = role.value
+        messages.append(msg)
 
-        if role == "assistant" and not content.strip() and not (thinking or "").strip():
-            continue
-
-        if role == "tool":
-            if tool_error:
-                content = json.dumps(
-                    {"isError": True, "content": content},
-                    ensure_ascii=False,
-                )
-
-                messages.append(
-                    Message(
-                        role="tool",
-                        content=content,
-                        tool_name=tool_name,
-                    ),
-                )
-            else:
-                messages.append(
-                    Message(
-                        role=role,
-                        content=content,
-                    ),
-                )
-
-                return messages
+    return messages
 
 
-async def run_agent(history: list[Any]) -> list[dict]:
+async def run_agent(history: list[MessageModel]) -> list[Message]:
     messages = _build_messages(history)
-    new_messages: list[dict] = []
+
+    new_messages: list[Message] = []
 
     async with group:
         mcp_tools = await group.list_tools()
@@ -144,13 +113,14 @@ async def run_agent(history: list[Any]) -> list[dict]:
         thinking = getattr(assistant_msg, "thinking", None) or ""
 
         if content or thinking:
-            new_messages.append({
-                "content": content,
-                "role": RoleEnum.ASSISTANT,
-                "thinking": thinking if thinking else None,
-                "tool_name": None,
-                "tool_error": False,
-            })
+            new_messages.append(
+                Message(
+                    content=content,
+                    role=RoleEnum.ASSISTANT,
+                    thinking=thinking if thinking else None,
+                    tool_name=None,
+                ),
+            )
 
         tool_calls = assistant_msg.tool_calls or []
         if not tool_calls:
@@ -158,10 +128,10 @@ async def run_agent(history: list[Any]) -> list[dict]:
 
         for tool_call in tool_calls:
             tool_name = tool_call.function.name
-            arguments = tool_call.function.arguments or {}
+            arguments: Mapping[str, Any] | None = tool_call.function.arguments or {}
 
             try:
-                result = await group.call_tool(tool_name, arguments)
+                result = await group.call_tool(tool_name, dict(arguments))
                 tool_content, is_error = _serialize_tool_result(result)
             except Exception as exc:
                 tool_content = str(exc)
@@ -171,20 +141,25 @@ async def run_agent(history: list[Any]) -> list[dict]:
                 Message(
                     role="tool",
                     tool_name=tool_name,
-                    content=tool_content if not is_error else json.dumps(
-                        {"isError": True, "content": tool_content},
-                        ensure_ascii=False,
+                    content=(
+                        tool_content
+                        if not is_error
+                        else json.dumps(
+                            {"isError": True, "content": tool_content},
+                            ensure_ascii=False,
+                        )
                     ),
                 ),
             )
 
-            new_messages.append({
-                "content": tool_content,
-                "role": RoleEnum.TOOL,
-                "tool_name": tool_name,
-                "tool_error": is_error,
-                "thinking": None,
-            })
+            new_messages.append(
+                Message(
+                    content=tool_content,
+                    role=RoleEnum.TOOL,
+                    tool_name=tool_name,
+                    thinking=None,
+                ),
+            )
 
         final_response: ChatResponse = chat(
             model=settings.MODEL,
@@ -196,12 +171,13 @@ async def run_agent(history: list[Any]) -> list[dict]:
         final_content = (final_response.message.content or "").strip()
         final_thinking = getattr(final_response.message, "thinking", None) or ""
 
-        new_messages.append({
-            "content": final_content,
-            "role": RoleEnum.ASSISTANT,
-            "thinking": final_thinking if final_thinking else None,
-            "tool_name": None,
-            "tool_error": False,
-        })
+        new_messages.append(
+            Message(
+                content=final_content,
+                role=RoleEnum.ASSISTANT,
+                thinking=final_thinking if final_thinking else None,
+                tool_name=None,
+            ),
+        )
 
         return new_messages
