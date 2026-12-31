@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import ToolGroup from "./ToolGroup";
-import type { Message } from "../lib/types";
+import type { Message } from "../types/message";
 
 function toolMessage(
   id: string,

@@ -20,7 +20,7 @@ import {
   MoreHorizRounded,
   SmartToyOutlined,
 } from "@mui/icons-material";
-import type { Chat } from "../lib/types";
+import type { Chat } from "../types/chat";
 
 type Props = {
   chats: Chat[];

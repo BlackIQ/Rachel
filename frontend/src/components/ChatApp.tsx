@@ -21,15 +21,19 @@ import Sidebar from "./Sidebar";
 import MessageBubble from "./MessageBubble";
 import ToolGroup from "./ToolGroup";
 import Composer from "./Composer";
+
 import {
-  createChat,
-  deleteChat,
-  getChat,
   getChats,
-  sendMessage,
+  getChat,
+  createChat,
   updateChat,
-} from "../lib/chat";
-import type { Chat, Message } from "../lib/types";
+  deleteChat,
+} from "../api/chat";
+
+import { getMessages, createMessage } from "../api/message";
+
+import type { Chat } from "../types/chat";
+import type { Message } from "../types/message";
 
 const DRAWER_WIDTH = 300;
 
@@ -114,8 +118,11 @@ export default function ChatApp() {
 
     try {
       const chat = await getChat(chatId);
+
+      const messages = await getMessages(chat.id);
+
       if (loadSeqRef.current === seq) {
-        setMessages(chat.messages ?? []);
+        setMessages(messages ?? []);
       }
     } catch {
       if (loadSeqRef.current === seq) {
@@ -235,7 +242,7 @@ export default function ChatApp() {
         );
       }
 
-      const newMessages = await sendMessage(chatId, { content });
+      const newMessages = await createMessage(chatId, { content });
 
       setMessages((prev) => {
         const withoutTemp = prev.filter((m) => m.id !== tempId);

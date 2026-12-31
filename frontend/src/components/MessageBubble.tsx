@@ -5,7 +5,7 @@ import { Box, IconButton, Paper, Tooltip } from "@mui/material";
 import { CheckRounded, ContentCopyRounded } from "@mui/icons-material";
 import ThinkingBlock from "./ThinkingBlock";
 import { markdownSx } from "../lib/markdownSx";
-import type { Message } from "../lib/types";
+import type { Message } from "../types/message";
 
 function extractText(node: ReactNode): string {
   if (node == null || typeof node === "boolean") return "";

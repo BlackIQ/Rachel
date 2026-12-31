@@ -10,7 +10,7 @@ import ErrorOutlineRounded from "@mui/icons-material/ErrorOutlineRounded";
 import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
 
 // Lib
-import type { Message } from "../lib/types";
+import type { Message } from "../types/message";
 
 function formatToolContent(content: string): string {
   try {
